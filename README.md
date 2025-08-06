@@ -1,8 +1,30 @@
-# 🚗 Car Service Bot - Телеграм-бот для обслуживания автомобилей
+# 🚗 Car Service Bot с GigaChat - Российский ИИ для автомобилистов
 
 ## 📋 Описание проекта
 
-**Car Service Bot** - это интеллектуальный Telegram-бот, который помогает автовладельцам следить за регламентом обслуживания автомобиля, получать напоминания и вести историю технического обслуживания.
+**Car Service Bot** - это интеллектуальный Telegram-бот на базе российской нейросети **GigaChat**, который помогает с техническим обслуживанием автомобилей, тракторов и другой техники. Бот умеет диагностировать проблемы, консультировать по регламенту ТО и отвечать только на автомобильные вопросы.
+
+## ✨ Реализованные возможности
+
+### 🤖 ИИ-возможности
+- **Автоматическая диагностика** проблем с техникой
+- **Консультации по ТО** для автомобилей и тракторов  
+- **Умная классификация** запросов пользователей
+- **Фильтрация тематики** - отвечает только на автомобильные вопросы
+- **Контекстная память** диалога с пользователем
+
+### ⚙️ Технические особенности
+- **Автообновление токена** GigaChat при истечении
+- **SSL-поддержка** российских сертификатов
+- **Graceful shutdown** с корректной остановкой
+- **Детальное логирование** всех операций
+- **TypeScript** с строгой типизацией
+
+### 🎮 Команды бота
+- `/start` - Приветствие и инструкции
+- `/new` - Сброс контекста диалога  
+- `/test_gigachat` - Тест подключения к GigaChat
+- `/tokenRefresh` - Принудительное обновление токена
 
 ## 🎯 Основная идея
 
@@ -61,12 +83,12 @@
 
 ```typescript
 const techStack = {
-  bot: "Node.js + Telegraf.js",
-  database: "PostgreSQL + Prisma ORM", 
-  llm: "OpenAI GPT-4o-mini",
-  hosting: "Railway.app / Render.com",
-  storage: "Supabase (бесплатно до 500MB)",
-  monitoring: "Sentry + базовые логи"
+  bot: "Node.js + Telegraf.js + TypeScript",
+  ai: "GigaChat (Российская нейросеть Сбера)", 
+  database: "PostgreSQL + Prisma ORM (планируется)",
+  ssl: "Российские SSL сертификаты", 
+  hosting: "Любой VPS/cloud с поддержкой Node.js",
+  monitoring: "Подробное логирование + error handling"
 }
 ```
 
@@ -106,21 +128,41 @@ const pricing = {
 
 ```bash
 # Клонирование и установка
-git clone <repo>
-cd car-service-bot
+git clone https://github.com/erleove/car-service-bot-gigachat.git
+cd car-service-bot-gigachat
 npm install
 
 # Настройка окружения
 cp .env.example .env
-# Заполните BOT_TOKEN, DATABASE_URL, OPENAI_API_KEY
+# Заполните:
+# BOT_TOKEN=ваш_токен_телеграм_бота
+# GIGACHAT_CLIENT_ID=ваш_client_id_gigachat  
+# GIGACHAT_CLIENT_SECRET=ваш_secret_gigachat
+# GIGACHAT_SCOPE=GIGACHAT_API_PERS
 
-# Инициализация БД
-npx prisma generate
-npx prisma db push
+# Настройка SSL сертификатов (для российских сервисов)
+chmod +x scripts/setup-ssl.sh
+./scripts/setup-ssl.sh
 
-# Запуск
-npm run dev
+# Запуск бота
+npm run start:gigachat
+# или для разработки:
+npx tsx src/bot-gigachat.ts
 ```
+
+### 📋 Получение доступа к GigaChat
+
+1. Перейдите на [developers.sber.ru](https://developers.sber.ru/)
+2. Зарегистрируйтесь и создайте проект
+3. Получите `CLIENT_ID` и `CLIENT_SECRET` для GigaChat API
+4. Добавьте их в файл `.env`
+
+### 🤖 Создание Telegram бота
+
+1. Напишите [@BotFather](https://t.me/BotFather) в Telegram
+2. Выполните команду `/newbot`
+3. Следуйте инструкциям и получите `BOT_TOKEN`
+4. Добавьте токен в файл `.env`
 
 ## 📁 Структура проекта
 
