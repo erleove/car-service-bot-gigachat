@@ -1,0 +1,161 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            Int      @id @default(autoincrement())
+  telegramId    BigInt   @unique @map("telegram_id")
+  username      String?  @db.VarChar(100)
+  firstName     String?  @map("first_name") @db.VarChar(100)
+  languageCode  String   @default("ru") @map("language_code") @db.VarChar(10)
+  timezone      String   @default("Europe/Moscow") @db.VarChar(50)
+  premiumUntil  DateTime? @map("premium_until")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  vehicles      Vehicle[]
+  reminders     Reminder[]
+  analytics     AnalyticsEvent[]
+
+  @@map("users")
+}
+
+model Vehicle {
+  id             Int      @id @default(autoincrement())
+  userId         Int      @map("user_id")
+  make           String   @db.VarChar(50)
+  model          String   @db.VarChar(50)
+  year           Int?
+  vin            String?  @db.VarChar(17)
+  engineVolume   Decimal? @map("engine_volume") @db.Decimal(3, 1)
+  fuelType       String   @default("gasoline") @map("fuel_type") @db.VarChar(20)
+  currentMileage Int      @default(0) @map("current_mileage")
+  purchaseDate   DateTime? @map("purchase_date") @db.Date
+  isActive       Boolean  @default(true) @map("is_active")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  user               User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  maintenanceSchedule MaintenanceSchedule[]
+  serviceHistory     ServiceHistory[]
+  reminders          Reminder[]
+
+  @@map("vehicles")
+}
+
+model MaintenanceSchedule {
+  id               Int      @id @default(autoincrement())
+  vehicleId        Int      @map("vehicle_id")
+  serviceType      String   @map("service_type") @db.VarChar(100)
+  intervalKm       Int?     @map("interval_km")
+  intervalMonths   Int?     @map("interval_months")
+  lastServiceKm    Int      @default(0) @map("last_service_km")
+  lastServiceDate  DateTime? @map("last_service_date") @db.Date
+  nextServiceKm    Int?     @map("next_service_km")
+  nextServiceDate  DateTime? @map("next_service_date") @db.Date
+  description      String?  @db.Text
+  isActive         Boolean  @default(true) @map("is_active")
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  // Relations
+  vehicle Vehicle @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+
+  @@map("maintenance_schedule")
+}
+
+model ServiceHistory {
+  id                Int      @id @default(autoincrement())
+  vehicleId         Int      @map("vehicle_id")
+  serviceType       String   @map("service_type") @db.VarChar(100)
+  mileage           Int
+  cost              Decimal? @db.Decimal(10, 2)
+  description       String?  @db.Text
+  receiptPhotoUrl   String?  @map("receipt_photo_url") @db.VarChar(500)
+  serviceLocation   String?  @map("service_location") @db.VarChar(200)
+  performedAt       DateTime @default(now()) @map("performed_at")
+  createdAt         DateTime @default(now()) @map("created_at")
+
+  // Relations
+  vehicle Vehicle @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+
+  @@map("service_history")
+}
+
+model Reminder {
+  id           Int      @id @default(autoincrement())
+  userId       Int      @map("user_id")
+  vehicleId    Int?     @map("vehicle_id")
+  serviceType  String?  @map("service_type") @db.VarChar(100)
+  reminderType String   @map("reminder_type") @db.VarChar(50) // 'mileage', 'date', 'custom'
+  triggerValue Int?     @map("trigger_value") // km or days
+  message      String?  @db.Text
+  isSent       Boolean  @default(false) @map("is_sent")
+  scheduledFor DateTime? @map("scheduled_for")
+  sentAt       DateTime? @map("sent_at")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  // Relations
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  vehicle Vehicle? @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+
+  @@map("reminders")
+}
+
+model AnalyticsEvent {
+  id        Int      @id @default(autoincrement())
+  userId    Int?     @map("user_id")
+  eventType String   @map("event_type") @db.VarChar(100)
+  eventData Json?    @map("event_data")
+  sessionId String?  @map("session_id") @db.VarChar(100)
+  timestamp DateTime @default(now())
+
+  // Relations
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@map("analytics_events")
+}
+
+// Enum для типов топлива
+enum FuelType {
+  GASOLINE
+  DIESEL
+  HYBRID
+  ELECTRIC
+  GAS
+  OTHER
+
+  @@map("fuel_type")
+}
+
+// Enum для типов напоминаний
+enum ReminderType {
+  MILEAGE
+  DATE
+  CUSTOM
+
+  @@map("reminder_type")
+}
+
+// Enum для типов событий аналитики
+enum AnalyticsEventType {
+  USER_REGISTERED
+  VEHICLE_ADDED
+  SERVICE_RECORDED
+  REMINDER_SENT
+  PREMIUM_PURCHASED
+  ERROR_OCCURRED
+  COMMAND_USED
+  SESSION_STARTED
+
+  @@map("analytics_event_type")
+} 

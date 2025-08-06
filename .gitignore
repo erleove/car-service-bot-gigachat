@@ -1,0 +1,31 @@
+
+# Переменные окружения (содержат API ключи)
+.env
+.env.local
+.env.production
+
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+dist/
+build/
+
+# SSL сертификаты (не коммитим по соображениям безопасности)
+ssl/*.crt
+ssl/*.pem
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
